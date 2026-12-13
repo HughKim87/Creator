@@ -25,6 +25,7 @@
 | `outputs/` | 영상·SRT·썸네일·업로드 패키지 같은 보호 파생물; Git 제외 |
 | `.runtime/` | active owner와 설치·재구축 경로가 있는 로컬 도구·모델·의존성 cache; Git 제외 |
 | `../.agents/skills/` | 저장소 전체에서 자동 발견되는 Codex skill source |
+| `skills/` | [Creator 설치 목록](skills/INSTALLATION.json)과 [설치 절차](skills/install-extension-skills/WORKFLOW.md), [쇼츠](skills/create-shorts/WORKFLOW.md)·[게임 순위](skills/game-ranking-kr/WORKFLOW.md)·[신작 조사](skills/korean-game-research/WORKFLOW.md)·[채널 진단](skills/youtube-channel-coach/WORKFLOW.md)·[챕터와 해시태그](skills/youtube-timestamp-hashtag/WORKFLOW.md) |
 
 공통 구현·스킬·workflow 개선은 main의 이 영역에 추가한다. 개별 영상 작업은 main의 `jobs/<job-id>/`에 격리한다. [단일 작업 공간](docs/WORKSPACE.md)의 CLI와 공용 runtime catalog를 사용한다. extension 작업을 이유로 core 구현·계약·규칙을 자동 변경하지 않는다.
 
@@ -88,3 +89,11 @@ manifest와 실제 tree·critical hash가 다르거나 component 일부만 존�
 ## 원본 장면·삭제·피드백 검사
 
 XML 두 전달 경로는 최신 `--editorial-state-json`을 필수로 받는다. [`editorial_state.py`](src/video_editing/editorial_state.py)는 원본 기준 필수 장면 보존, 실제 삭제의 검토 누락, 사용자 피드백의 stale 검증을 차단한다. `editorial-check`와 `record-feedback`의 필드·실행·한계는 위 영상 편집 workflow 계약의 「원본 장면 설계와 최신 피드백 입력」이 소유한다. 후보 preflight는 v2를 사용하며 관찰 recorded와 기술 passed를 구분한다. 예시는 [`editorial-state-v1.json`](examples/editorial-state-v1.json), 회귀는 [`test_video_editing_editorial_state.py`](tests/test_video_editing_editorial_state.py)다.
+
+## Core와 대응하는 Extension 구조
+
+같은 기능을 신설·개편할 때 연결한 Core의 공개 계약과 실제 공개 폴더를 먼저 확인한다. 상대 계층, 폴더명과 파일명, 대소문자, 진입 링크를 맞추고 소비자 전용 경로는 유지한다. 공개 진입에 영향이 있는 차이는 이곳에 명시한다.
+
+스킬은 Core의 `skills/INSTALLATION.json`, `SOURCES.json`, 각 스킬의 `WORKFLOW.md`, `current/`, `codex/`, `claude/`를 따른다. `source/`는 원본이 있을 때만 보존한다. 공급자는 `extension-creator`이며 설치기는 프로젝트 전용이다. 공개 CLI는 Core e0d0bfe에서 검증한 파일을 사용한다. 연결된 Core가 구형이면 같은 상위 폴더의 검증된 Maintainer 또는 명시한 Core 경로에서 해당 파일을 확인한다. 설치기 버전 변경 시 검증 후 어댑터의 SHA-256을 갱신한다.
+
+쇼츠는 총괄이 스크립트·HTML·참고 자료를 직접 사용하므로 프로젝트에 완전한 실행본을 유지한다. 변경 시 정본과 배포 버전을 먼저 갱신하고 목록상의 Codex 파일을 프로젝트 실행본과 맞춘 뒤 총괄 묶음의 해당 해시만 검토·갱신한다. `python -B -m unittest discover -s extension/tests -p "test_create_shorts*.py"`로 일치와 동작을 검사한다. 개인 설치에는 별도 승인된 경로와 계획을 사용한다.

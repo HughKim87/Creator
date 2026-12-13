@@ -1,0 +1,81 @@
+{
+  "format_version": 1,
+  "provider": "extension-creator",
+  "skills": {
+    "create-shorts": {
+      "scope": "common",
+      "version": "1.0.0",
+      "files": {
+        "assets/review.html": "skills/create-shorts/current/assets/review.html",
+        "references/editing.md": "skills/create-shorts/current/references/editing.md",
+        "references/manifest.md": "skills/create-shorts/current/references/manifest.md",
+        "scripts/render_shorts.py": "skills/create-shorts/current/scripts/render_shorts.py",
+        "scripts/shorts_review.py": "skills/create-shorts/current/scripts/shorts_review.py",
+        "SKILL.md": "skills/create-shorts/current/SKILL.md"
+      },
+      "agent_files": {
+        "codex": {
+          "agents/openai.yaml": "skills/create-shorts/codex/agents/openai.yaml"
+        },
+        "claude": {}
+      }
+    },
+    "install-extension-skills": {
+      "scope": "project"
+    },
+    "game-ranking-kr": {
+      "scope": "common",
+      "version": "1.0.0",
+      "files": {
+        "SKILL.md": "skills/game-ranking-kr/current/SKILL.md",
+        "scripts/rank.py": "skills/game-ranking-kr/current/scripts/rank.py"
+      },
+      "agent_files": {
+        "codex": {
+          "agents/openai.yaml": "skills/game-ranking-kr/codex/agents/openai.yaml"
+        },
+        "claude": {}
+      }
+    },
+    "korean-game-research": {
+      "scope": "common",
+      "version": "1.0.0",
+      "files": {
+        "SKILL.md": "skills/korean-game-research/current/SKILL.md",
+        "scripts/compare.py": "skills/korean-game-research/current/scripts/compare.py"
+      },
+      "agent_files": {
+        "codex": {
+          "agents/openai.yaml": "skills/korean-game-research/codex/agents/openai.yaml"
+        },
+        "claude": {}
+      }
+    },
+    "youtube-channel-coach": {
+      "scope": "common",
+      "version": "1.0.0",
+      "files": {
+        "SKILL.md": "skills/youtube-channel-coach/current/SKILL.md"
+      },
+      "agent_files": {
+        "codex": {
+          "agents/openai.yaml": "skills/youtube-channel-coach/codex/agents/openai.yaml"
+        },
+        "claude": {}
+      }
+    },
+    "youtube-timestamp-hashtag": {
+      "scope": "common",
+      "version": "1.0.0",
+      "files": {
+        "SKILL.md": "skills/youtube-timestamp-hashtag/current/SKILL.md"
+      },
+      "agent_files": {
+        "codex": {
+          "agents/openai.yaml": "skills/youtube-timestamp-hashtag/codex/agents/openai.yaml"
+        },
+        "claude": {}
+      }
+    }
+  }
+}

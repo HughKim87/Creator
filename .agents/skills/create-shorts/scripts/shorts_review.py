@@ -44,9 +44,12 @@ def read_manifest(path):
         last = -1
         for p in c['parts']:
             start, end = number(p['start']), number(p['end'])
-            if not 0 <= start < end <= limit or start < last:
-                raise ValueError('Parts must be ordered, disjoint and within source')
+            if not 0 <= start < end <= limit or (start < last and not c.get('reordered') is True):
+                raise ValueError('Invalid parts or missing reordered flag')
             last = end
+        ordered = sorted(c['parts'], key=lambda p: p['start'])
+        if any(a['end'] > b['start'] for a, b in zip(ordered, ordered[1:])):
+            raise ValueError('Overlapping source parts')
         d = duration(c)
         if c.get('caption_status') not in ['unverified', 'aligned', 'user_confirmed']:
             raise ValueError('caption_status required')
@@ -58,17 +61,17 @@ def read_manifest(path):
             end = stop
         issues = set()
         for issue in c.get('uncertain', []):
-            if issue['id'] in issues or not issue['id'] or not issue['text'] or not issue['reason']:
+            if not isinstance(issue['id'], str) or issue['id'] in issues or not issue['id'] or not issue['text'] or not issue['reason']:
                 raise ValueError('Uncertainty IDs must be unique with text/reason')
             issues.add(issue['id'])
             if not 0 <= number(issue['start']) < number(issue['end']) <= d + .001:
                 raise ValueError('Uncertainty bounds invalid')
         rel = c['file']
-        if rel in files or Path(rel).is_absolute() or '..' in Path(rel).parts or '\\' in rel or ':' in rel:
+        if Path(rel).as_posix() != rel or any(ch in rel for ch in '?#%') or rel.casefold() in files or Path(rel).is_absolute() or '..' in Path(rel).parts or '\\' in rel or ':' in rel:
             raise ValueError('Unique relative media paths inside root required')
         if not rel.lower().endswith('.mp4'):
             raise ValueError('MP4 previews required')
-        files.add(rel)
+        files.add(rel.casefold())
     return data
 
 
@@ -93,6 +96,32 @@ def check_preview(path, clip):
         raise ValueError('Preview streams or duration mismatch: ' + clip['id'])
 
 
+def digest(path):
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for block in iter(lambda: f.read(1048576), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def source_id(data):
+    source = Path(data['source']).resolve()
+    stamp = source.stat()
+    return hashlib.sha256(f'{source}:{stamp.st_size}:{stamp.st_mtime_ns}'.encode()).hexdigest()
+
+
+def bind_preview(data, root, c):
+    owner = json.loads((root / '.preview-owner.json').read_text(encoding='utf-8'))
+    record = owner['clips'].get(c['file'], {})
+    path = inside(root, c['file'])
+    if (owner['job_id'] != data['job_id'] or owner['source_identity'] != source_id(data)
+            or any(record.get(k) != c[k] for k in ('id', 'parts', 'revision'))
+            or not record.get('sha256') or record['sha256'] != digest(path)):
+        raise ValueError('Preview mismatch. Regenerate under a fresh path: ' + c['id'])
+    check_preview(path, c)
+    c['preview_sha256'] = record['sha256']
+
+
 def previews(data, root):
     if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
         raise ValueError('Existing ffmpeg/ffprobe required; no installation performed')
@@ -100,9 +129,7 @@ def previews(data, root):
         raise ValueError('Specified source does not exist')
     root.mkdir(parents=True, exist_ok=True)
     marker = root / '.preview-owner.json'
-    source = Path(data['source']).resolve()
-    stamp = source.stat()
-    identity = hashlib.sha256((str(source) + ':' + str(stamp.st_size) + ':' + str(stamp.st_mtime_ns)).encode()).hexdigest()
+    identity = source_id(data)
     current = {'job_id': data['job_id'], 'source_identity': identity,
                'clips': {c['file']: {'id': c['id'], 'parts': c['parts'], 'revision': c['revision']} for c in data['clips']}}
     old = {}
@@ -113,8 +140,9 @@ def previews(data, root):
     for c in data['clips']:
         path = inside(root, c['file'])
         old_clip = old.get('clips', {}).get(c['file'])
-        if path.exists() and old_clip != current['clips'][c['file']]:
-            raise ValueError('Unowned or changed existing preview; use a new revision/root')
+        if path.exists():
+            bind_preview(data, root, c)
+            current['clips'][c['file']] = old_clip
     current['clips'] = {**old.get('clips', {}), **current['clips']}
     marker.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding='utf-8')
     for c in data['clips']:
@@ -147,7 +175,15 @@ def previews(data, root):
         if out.exists():
             raise ValueError('Destination appeared while rendering; not replaced')
         temp.rename(out)
+        current['clips'][c['file']]['sha256'] = digest(out)
+        marker.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding='utf-8')
         print('PREVIEW_READY', c['id'], flush=True)
+
+
+def edit_id(c):
+    content = {k: c.get(k) for k in ('id', 'revision', 'preview_sha256', 'parts',
+               'title', 'captions', 'uncertain', 'caption_status', 'zooms')}
+    return hashlib.sha256(json.dumps(content, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
 def gallery(data, root):
@@ -159,12 +195,25 @@ def gallery(data, root):
             raise ValueError('Gallery root belongs to another job')
     elif (root / 'index.html').exists():
         raise ValueError('Existing unowned index.html; choose a new job root')
-    public = {k: data[k] for k in ['job_id', 'source_label', 'actual_listening'] if k in data}
+    public = {k: data[k] for k in ['job_id', 'source_label', 'actual_listening', 'source_duration'] if k in data}
     public['clips'] = []
     for c in data['clips']:
         if c.get('active', True) and not inside(root, c['file']).is_file():
             raise ValueError('Active preview missing: ' + c['id'])
+        if not c.get('active', True):
+            continue
+        bind_preview(data, root, c)
         c = dict(c, duration=duration(c))
+        c.pop('finished', None)
+        c = {k:v for k,v in c.items() if k in ('id','revision','title','category','parts','reason','effect',
+             'upload_title','description','hashtags','history','duration','file','preview_sha256',
+             'caption_status','caption_method','captions','uncertain') or k == 'zooms'}
+        receipt = inside(root, c['file'] + '.final.json')
+        if receipt.exists():
+            meta = json.loads(receipt.read_text(encoding='utf-8'))
+            if meta['edit'] != edit_id(c) or digest(inside(root, meta['file'])) != meta['sha256']:
+                raise ValueError('Stale final. Use a new revision and path: ' + c['id'])
+            c.update(finished=True, file=meta['file'], captions=[], uncertain=[])
         public['clips'].append(c)
     template = (Path(__file__).resolve().parents[1] / 'assets/review.html').read_text(encoding='utf-8')
     encoded = json.dumps(public, ensure_ascii=False).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
@@ -186,7 +235,7 @@ def final_gate(data, result):
             raise ValueError('Unknown/duplicate/inactive selection')
         seen.add(row['id'])
         c = by_id[row['id']]
-        if row.get('revision') != c['revision'] or row.get('parts') != c['parts'] or c['caption_status'] == 'unverified':
+        if not c.get('preview_sha256') or row.get('preview_sha256') != c['preview_sha256'] or row.get('revision') != c['revision'] or row.get('parts') != c['parts'] or c['caption_status'] == 'unverified':
             raise ValueError('Stale revision or unverified captions: ' + c['id'])
         confirmations = row.get('confirmations', [])
         if len({v['id'] for v in confirmations}) != len(confirmations):
@@ -194,7 +243,8 @@ def final_gate(data, result):
         confirms = {v['id']: v for v in confirmations}
         for issue in c.get('uncertain', []):
             v = confirms.get(issue['id'], {})
-            if (v.get('confirmed') is not True or not str(v.get('replacement', '')).strip()
+            if (v.get('confirmed') is not True
+                    or not isinstance(v.get('replacement'), str) or not v['replacement'].strip()
                     or any(v.get(k) != issue[k] for k in ['start', 'end', 'text'])):
                 raise ValueError('User confirmation missing/stale: ' + c['id'] + '/' + issue['id'])
     return sorted(seen)
@@ -217,7 +267,13 @@ class RangeHandler(http.server.BaseHTTPRequestHandler):
     def respond(self, body):
         raw = unquote(urlsplit(self.path).path)
         try:
-            p = inside(self.root, raw.lstrip('/') or 'index.html')
+            name = raw.lstrip('/') or 'index.html'
+            p = inside(self.root, name)
+            if name not in ('index.html', 'manifest.json'):
+                page = json.loads((self.root/'manifest.json').read_text(encoding='utf-8'))
+                if name not in {c['file'] for c in page['clips'] if c.get('active', True)}:
+                    self.send_error(404)
+                    return
         except (ValueError, OSError):
             self.send_error(403)
             return
@@ -275,6 +331,31 @@ class RangeHandler(http.server.BaseHTTPRequestHandler):
                     pass
 
 
+def eligible(data, root, selection=None):
+    if selection is None:
+        if data.get('mode') != 'auto':
+            raise ValueError('Auto production requires explicit mode=auto')
+        selected = {}
+    else:
+        rows = selection.get('clips', [])
+        if not rows or len({r['id'] for r in rows}) != len(rows):
+            raise ValueError('Missing or duplicate selection')
+        selected = {r['id']: r for r in rows}
+        if selected.keys() - {c['id'] for c in data['clips'] if c.get('active', True)}:
+            raise ValueError('Unknown/inactive selection')
+    for clip in data['clips']:
+        if not clip.get('active', True) or selected and clip['id'] not in selected:
+            continue
+        bind_preview(data, root, clip)
+        row = selected.get(clip['id'])
+        if row:
+            final_gate(data, dict(selection, clips=[row]))
+        elif clip['caption_status'] == 'unverified' or clip.get('uncertain') or clip.get('quality_pass') is not True:
+            print('HOLD', clip['id'], 'check quality, alignment or material dialogue')
+            continue
+        yield clip, row
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -282,9 +363,10 @@ def main():
         p = sub.add_parser(name)
         p.add_argument('manifest')
         if name == 'final-gate':
-            p.add_argument('--selection', required=True)
-        else:
-            p.add_argument('--root', type=Path, required=True)
+            mode = p.add_mutually_exclusive_group(required=True)
+            mode.add_argument('--selection')
+            mode.add_argument('--auto', action='store_true')
+        p.add_argument('--root', type=Path, required=True)
     p = sub.add_parser('serve')
     p.add_argument('--root', type=Path, required=True)
     p.add_argument('--port', type=int, default=0)
@@ -308,8 +390,11 @@ def main():
     elif args.command == 'gallery':
         gallery(data, args.root.resolve())
     else:
-        result = json.loads(Path(args.selection).read_text(encoding='utf-8-sig'))
-        print('CONFIRMATION_GATE_PASSED', ','.join(final_gate(data, result)))
+        result = json.loads(Path(args.selection).read_text(encoding='utf-8-sig')) if args.selection else None
+        ready = [c['id'] for c, _ in eligible(data, args.root.resolve(), result)]
+        if not ready:
+            raise ValueError('No eligible clips')
+        print('READY', ','.join(ready))
 
 
 if __name__ == '__main__':

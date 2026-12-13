@@ -1,0 +1,4 @@
+interface:
+  display_name: "한국 게임 랭킹"
+policy:
+  allow_implicit_invocation: true

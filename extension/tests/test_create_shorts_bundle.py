@@ -14,7 +14,7 @@ SKILL = BASE.parent / '.agents/skills/create-shorts'
 def validate_bundle(root):
     ROOT = Path(root).resolve()
     files = ['SKILL.md', 'agents/openai.yaml', 'references/editing.md',
-             'references/manifest.md', 'scripts/shorts_review.py', 'assets/review.html']
+             'references/manifest.md', 'scripts/shorts_review.py', 'scripts/render_shorts.py', 'assets/review.html']
     contents = {p: (ROOT / p).read_text(encoding='utf-8-sig') for p in files}
     for path, text in contents.items():
         assert '\x00' not in text and '\ufffd' not in text, path
@@ -26,6 +26,8 @@ def validate_bundle(root):
     for line in match.group(1).splitlines():
         key, value = line.split(': ', 1)
         assert key not in front and key in ['name', 'description']
+        if key == 'description' and value.startswith('"'):
+            value = json.loads(value)
         assert not re.search(r':\s|^[-\[\]{}&*!|>\'\"%@`]|\s#', value)
         front[key] = value
     assert front['name'] == ROOT.name and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', front['name'])
@@ -50,13 +52,14 @@ def validate_bundle(root):
     for label, relative in re.findall(r'\[([^\]]+)\]\(([^)]+)\)', skill):
         assert (ROOT / relative).resolve().is_relative_to(ROOT.resolve()) and (ROOT / relative).is_file(), relative
     ast.parse(contents['scripts/shorts_review.py'])
+    ast.parse(contents['scripts/render_shorts.py'])
     assert contents['assets/review.html'].count('__REVIEW_DATA__') == 1
     return files
 
 
 class ShortsBundleTests(unittest.TestCase):
     def test_repository_bundle_is_complete_and_valid(self):
-        self.assertEqual(len(validate_bundle(SKILL)), 6)
+        self.assertEqual(len(validate_bundle(SKILL)), 7)
 
     def fixture(self):
         scratch = BASE / 'data'

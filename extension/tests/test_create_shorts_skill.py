@@ -6,6 +6,7 @@ import http.server
 import importlib.util
 import json
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -66,7 +67,36 @@ class ShortsSkillTests(unittest.TestCase):
         c = self.data['clips'][0]
         return {'job_id': self.data['job_id'], 'selection_only': True,
                 'clips': [{'id': c['id'], 'revision': c['revision'], 'parts': c['parts'],
-                           'selected': True, 'note': '합성 확인', 'confirmations': []}]}
+                           'preview_sha256': c['preview_sha256'], 'selected': True, 'note': '합성 확인', 'confirmations': []}]}
+
+    def test_auto_respects_quality_and_uncertain_captions(self):
+        data = copy.deepcopy(self.data)
+        with self.assertRaises(ValueError):
+            list(helper.eligible(data, self.root))
+        data['mode'] = 'auto'
+        clip = data['clips'][0]
+        clip['quality_pass'] = True
+        self.assertEqual(list(helper.eligible(data, self.root)), [])
+        clip['uncertain'] = []
+        self.assertEqual([c['id'] for c, _ in helper.eligible(data, self.root)], ['001'])
+        clip['quality_pass'] = False
+        self.assertEqual(list(helper.eligible(data, self.root)), [])
+
+    def test_approved_auto_clip_renders_vertical_video(self):
+        data = copy.deepcopy(self.data)
+        data['mode'] = 'auto'
+        data['clips'] = [data['clips'][0]]
+        data['clips'][0].update(uncertain=[], quality_pass=True, upload_title='test',
+                               description='fixture', hashtags='#test', effect='test')
+        root = WORK / 'auto-render'
+        helper.previews(data, root)
+        manifest = WORK / 'auto.json'
+        manifest.write_text(json.dumps(data), encoding='utf-8')
+        subprocess.run([sys.executable, '-B', str(SKILL / 'scripts/render_shorts.py'),
+                        str(manifest), '--root', str(root), '--auto'], check=True)
+        info = helper.probe(root / 'final/001-r1.mp4')
+        video = next(s for s in info['streams'] if s['codec_type'] == 'video')
+        self.assertEqual((video['width'], video['height']), (1080, 1920))
 
     def test_valid_manifest_and_source_unchanged(self):
         self.assertEqual(len(self.load(self.data)['clips']), 2)
@@ -134,7 +164,7 @@ class ShortsSkillTests(unittest.TestCase):
     def test_changed_parts_cannot_reuse_same_preview(self):
         d = copy.deepcopy(self.data)
         d['clips'][0]['parts'] = [{'start': 1, 'end': 3}, {'start': 5, 'end': 7}]
-        with self.assertRaisesRegex(ValueError, 'changed existing preview'):
+        with self.assertRaisesRegex(ValueError, 'Preview mismatch'):
             helper.previews(d, self.root)
 
     def test_gallery_data_escape_and_no_absolute_source(self):
@@ -147,6 +177,7 @@ class ShortsSkillTests(unittest.TestCase):
             p.parent.mkdir(parents=True, exist_ok=True)
             if not p.exists():
                 p.write_bytes((self.root / c['file']).read_bytes())
+        (root / '.preview-owner.json').write_bytes((self.root / '.preview-owner.json').read_bytes())
         helper.gallery(d, root)
         html = (root / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn(d['source'], html)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "게시 영상 챕터와 해시태그"
+policy:
+  allow_implicit_invocation: true

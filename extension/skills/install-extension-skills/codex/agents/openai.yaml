@@ -1,0 +1,6 @@
+interface:
+  display_name: "Creator 스킬 설치"
+  short_description: "Creator Extension의 스킬 목록·버전과 설치 및 갱신 결과를 확인합니다."
+  default_prompt: "$install-extension-skills Creator 스킬 버전을 확인하고 설치 계획을 보여줘."
+policy:
+  allow_implicit_invocation: true

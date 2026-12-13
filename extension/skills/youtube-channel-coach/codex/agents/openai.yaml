@@ -1,0 +1,4 @@
+interface:
+  display_name: "유튜브 채널 코치"
+policy:
+  allow_implicit_invocation: true

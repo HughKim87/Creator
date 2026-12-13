@@ -1,0 +1,6 @@
+interface:
+  display_name: "쇼츠 자동 제작"
+  short_description: "재미있는 장면을 선별해 세로 쇼츠와 업로드 문구를 만들고 웹에서 검토"
+  default_prompt: "$create-shorts 원본에서 재미있는 장면을 찾아 쇼츠 완성본과 업로드 문구, 웹 검토 페이지까지 만들어줘."
+policy:
+  allow_implicit_invocation: true

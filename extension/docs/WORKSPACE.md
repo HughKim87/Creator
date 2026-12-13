@@ -10,7 +10,7 @@
 
 공용 도구는 main의 `extension/.runtime/`에서 재사용한다. 새 영상의 데이터는 아래 job 경로에 생성한다. runtime catalog 조회만으로 도구가 설치되지는 않는다.
 
-영상 작업용 채널 코치·게시 설명·쇼츠의 정본은 `.agents/skills/youtube-channel-coach/`·`.agents/skills/youtube-timestamp-hashtag/`·`.agents/skills/create-shorts/`다. 총괄과 전문 스킬의 프로젝트 상대 링크와 제작 묶음 검사를 사용하며 플러그인·개인 설치 업데이트를 프로젝트 스킬 갱신으로 취급하지 않는다. 설치 사본과 legacy `extension/skills/create-shorts/`는 실행 fallback이 아니다. 쇼츠 테스트도 `.agents/skills/create-shorts/`를 검증한다.
+채널 코치·게시 설명은 기존 프로젝트 스킬을 사용한다. 쇼츠의 정본은 `extension/skills/create-shorts/current/`와 Codex 메타데이터이며 `.agents/skills/create-shorts/`는 프로젝트 실행본이다. [설치 목록](../skills/INSTALLATION.json)에 맞춰 함께 갱신하고 제작 묶음과 파일 일치를 검증한다. 개인 설치본이나 보존 원본으로 자동 대체하지 않는다.
 
 `extension/jobs/<job-id>/`는 Git 제외 작업 루트다. job ID는 ASCII 소문자·숫자·하이픈으로 만든다. `job.json`, `state.md`, `inputs/`, `work/`, `outputs/`, `logs/`를 작업별로 소유한다. 다른 영상의 경로를 상대 참조하지 않는다. 작업 상태와 프로필은 전역 현재 작업 변수로 선택하지 않는다.
 

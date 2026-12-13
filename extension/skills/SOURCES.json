@@ -1,0 +1,17 @@
+{
+  "format_version": 1,
+  "files": {
+    "skills/create-shorts/source/agents/openai.yaml": "ef39796ae4af5abe3664ec99a24708f08040ec04cc9c01dfc8d824d1a6107187",
+    "skills/create-shorts/source/assets/review.html": "e66341b475d811790f80349b7fe599e15b936cbaf11fee61bb7f28585fa1eb69",
+    "skills/create-shorts/source/references/editing.md": "2127542e707d1046fa95137bfa9e0026885371b4881b3bae4ac94718484f5af0",
+    "skills/create-shorts/source/references/manifest.md": "f92b5f65b90c166dd5e74b5ea6ac5a7a6bad4c4d9bf4132dc2846457fe0352dc",
+    "skills/create-shorts/source/scripts/shorts_review.py": "70d45d40a21157cffe41278562f1e0be88c7e973e1a60a2e43889d8ff38492b1",
+    "skills/create-shorts/source/SKILL.md": "36a129d6e428c65c2f74d3125beded87e9c16d6097e2edafdb98fd099f571a3f",
+    "skills/game-ranking-kr/source/SKILL.md": "5484bf249246540563ac5959d5626970f3970839651265809138de121591843f",
+    "skills/game-ranking-kr/source/scripts/rank.py": "bbfa66cbf7e7d2fbb79dc5757cc598b9487c1cdb1c3f297d3b12d051ee2defd7",
+    "skills/korean-game-research/source/SKILL.md": "ef79bdea0a267c3cb56e4fc60af87f659b00448ec38ae4e0af8e3d7b666d7e00",
+    "skills/korean-game-research/source/scripts/compare.py": "e25ffc116291324ec390de54482858f70ef2c45840c24fcc10c7d700d77c41e3",
+    "skills/youtube-channel-coach/source/SKILL.md": "b695794a030087ddc7958513641d49a556276efce29ae2de52a5720bb7855c2c",
+    "skills/youtube-timestamp-hashtag/source/SKILL.md": "022cb865c0d0a641a92fe88650421978981b0bb8e660d77d7c6f9cf6da77c3fe"
+  }
+}

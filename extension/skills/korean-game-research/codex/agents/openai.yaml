@@ -1,0 +1,4 @@
+interface:
+  display_name: "한국 신작 게임 리서치"
+policy:
+  allow_implicit_invocation: true
