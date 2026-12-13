@@ -7,12 +7,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 TOOL = "skills/install-common-skills/current/scripts/manage_common_skills.py"
-EXPECTED = "45f5853b7146810ce370fb5e3fb6d03ba9fd65fe319473bff5c6b2259da70fe2"
+EXPECTED = "c3248b45c0375d265ee967038dfefa64515a028e74ad2a514df6b72ae29c45bb"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--core-root", type=Path)
     parser.add_argument("--agent", choices=("codex", "claude"), required=True)
     parser.add_argument("--skill", action="append", default=[])
     parser.add_argument("--target-root", type=Path)
@@ -21,21 +20,18 @@ def main():
     parser.add_argument("--plan-id")
     args = parser.parse_args()
     project = ROOT.parent
-    roots = [args.core_root] if args.core_root else [
-        project / "core", project.parent / "Agent-Core-Maintainer/core"]
-    for location in roots:
-        tool = location / TOOL
-        if tool.is_file() and sha256(tool.read_bytes()).hexdigest() == EXPECTED:
-            break
-    else:
-        parser.error("specify --core-root with reviewed installation CLI (Core e0d0bfe)")
+    tool = project / "core" / TOOL
+    if not tool.is_file() or sha256(tool.read_bytes()).hexdigest() != EXPECTED:
+        parser.error("update the linked Core to the reviewed project installer")
+    folder = ".agents" if args.agent == "codex" else ".claude"
+    target = project / folder / "skills"
+    if args.target_root is not None:
+        if args.catalog or not args.target_root.is_absolute() or args.target_root != target:
+            parser.error("only this project's native skill root is allowed outside --catalog")
     command = [sys.executable, "-I", "-B", str(tool), "--extension-root", str(ROOT),
                "--extension-provider", "extension-creator", "--agent", args.agent]
-    if args.target_root:
-        target = args.target_root.resolve()
-        if target.is_relative_to(project) or project.is_relative_to(target):
-            parser.error("personal installation must be separate from Creator")
-        command.extend(["--target-root", str(args.target_root)])
+    if not args.catalog:
+        command.extend(["--target-root", str(target)])
     for name in args.skill:
         command.append("--skill=" + name)
     if args.catalog:

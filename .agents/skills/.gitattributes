@@ -1,1 +1,2 @@
 create-shorts/assets/*.html text eol=lf
+game-ranking-kr/** -text

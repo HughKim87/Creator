@@ -1,25 +1,21 @@
 ---
 name: install-extension-skills
-description: "Creator의 Extension 스킬 목록·버전을 확인하거나 사용자가 요청한 개인 설치·업데이트를 관리한다. 영상 제작이나 Core 공통 스킬 설치에는 사용하지 않는다."
+description: "Creator의 Extension 스킬 목록·버전을 확인하거나 이 프로젝트 내부의 설치·업데이트를 관리한다. 영상 제작이나 Core 공통 스킬 설치에는 사용하지 않는다."
 ---
 
 # Creator 스킬 설치
 
-프로젝트 전용 스킬이다. [설치 목록](../../INSTALLATION.json)의 common만 개인 설치 대상으로 삼는다. 프로젝트 폴더나 Core를 대상으로 설치하지 않는다. Core 공통 스킬의 설치와 구분한다.
+[설치 목록](../../INSTALLATION.json)의 버전 있는 project만 이 프로젝트 안에서 관리한다. Core의 common과 동명인 자체 스킬은 등록하지 않는다. Codex는 프로젝트의 `.agents/skills`, Claude Code는 `.claude/skills`만 사용한다. 설치기 자신은 진입 전용이다.
 
-프로젝트 루트에서 아래 명령을 실행한다. Claude는 에이전트 값을 claude로 바꾼다. 개인 설치 요청이 없으면 조회로 끝낸다.
+프로젝트 루트에서 실행한다. Claude Code는 agent 값을 claude로 바꾼다.
 
 ```text
 python -B extension/skills/install-extension-skills/current/scripts/manage_extension_skills.py --agent codex --catalog
-python -B extension/skills/install-extension-skills/current/scripts/manage_extension_skills.py --agent codex --target-root "<개인 스킬 절대경로>" --skill create-shorts
+python -B extension/skills/install-extension-skills/current/scripts/manage_extension_skills.py --agent codex
 ```
 
-도구는 프로젝트 Core 또는 인접한 Agent-Core-Maintainer의 공개 설치기를 검증해 사용한다. 다른 위치는 검증한 Core의 절대경로를 `--core-root`로 지정한다. 해당 설치기가 없으면 호환 버전이 필요하다고 알린다.
+두 번째 명령은 전체 계획만 출력한다. 한 종을 선택하려면 `--skill <이름>`을 붙인다. 실제 설치 요청이 있을 때만 버전과 대상을 대조한 동일 명령에 `--apply --plan-id <ID>`를 붙인다. 적용 후 재조회하여 current와 영수증 해시를 확인한다. native는 프로젝트 Git 관리 진입으로 설치기가 교체하지 않는다. newer는 유지하고 conflict는 덮어쓰지 않는다. 복구가 필요하면 대상과 이전 상태를 확인한다.
 
-설치 요청과 실제 개인 폴더를 확인하고 plan_id와 버전·대상·상태를 대조한다. 같은 계획 명령에 `--apply --plan-id <ID>`를 붙여 적용한다. 신규 설치와 수정 없는 구버전만 교체한다. current·newer는 유지하며 conflict는 보존하고 차이를 알린다. 영수증을 임의로 생성하지 않는다. 적용 뒤 재조회하여 current와 파일 해시를 확인한다. 실패 시 복구 결과와 남은 경로를 알린다. 게시나 제품 실행은 포함하지 않는다.
+소유 프로젝트에 연결된 Core 공개 CLI만 사용한다. 다른 프로젝트의 스킬을 처음 복사하거나 변경을 선별 도입한 뒤에는 이곳의 정본·버전과 테스트만 유지한다. 자동 동기화와 개인 폴더 배포는 하지 않는다. 기존 개인 설치본의 삭제·이동은 별도 이전 범위다.
 
-## 관리 범위
-
-개인 설치본은 각 스킬의 current가 정본이며 source는 이관 당시 자료다. 실행 파일이나 지침을 변경하면 INSTALLATION.json의 해당 버전을 올린다. 위 예시에서 --skill을 생략하면 전체 공통 패키지를 대조한다.
-
-Creator 안에서는 제작 총괄이 참조하는 .agents/skills의 해당 절차와 도구 연결을 사용한다. 동일 작업을 개인 설치본이나 플러그인으로 반복하지 않는다. 프로젝트의 조사·게시·채널 진단 절차와 개인 절차가 공유하는 동작을 변경하면 양쪽을 대조하고 프로젝트 번들 검사와 독립 설치 검사를 수행한다.
+Codex에서 쇼츠·신작 조사·채널 코치·게시 설명은 기존 제작 번들의 실행본을 사용한다. native 진입은 프로젝트 Git 이력에서 복원하고 제작 번들의 파일 해시를 검사한다. 게임 순위는 이 설치기로 관리한다. 동일 작업을 개인 설치본이나 플러그인으로 반복하지 않는다.

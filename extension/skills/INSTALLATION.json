@@ -1,10 +1,10 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "provider": "extension-creator",
   "skills": {
     "create-shorts": {
-      "scope": "common",
-      "version": "1.0.0",
+      "scope": "project",
+      "version": "2.0.0",
       "files": {
         "assets/review.html": "skills/create-shorts/current/assets/review.html",
         "references/editing.md": "skills/create-shorts/current/references/editing.md",
@@ -18,14 +18,17 @@
           "agents/openai.yaml": "skills/create-shorts/codex/agents/openai.yaml"
         },
         "claude": {}
-      }
+      },
+      "native_agents": [
+        "codex"
+      ]
     },
     "install-extension-skills": {
       "scope": "project"
     },
     "game-ranking-kr": {
-      "scope": "common",
-      "version": "1.0.0",
+      "scope": "project",
+      "version": "2.0.0",
       "files": {
         "SKILL.md": "skills/game-ranking-kr/current/SKILL.md",
         "scripts/rank.py": "skills/game-ranking-kr/current/scripts/rank.py"
@@ -38,8 +41,8 @@
       }
     },
     "korean-game-research": {
-      "scope": "common",
-      "version": "1.0.0",
+      "scope": "project",
+      "version": "2.0.0",
       "files": {
         "SKILL.md": "skills/korean-game-research/current/SKILL.md",
         "scripts/compare.py": "skills/korean-game-research/current/scripts/compare.py"
@@ -49,11 +52,14 @@
           "agents/openai.yaml": "skills/korean-game-research/codex/agents/openai.yaml"
         },
         "claude": {}
-      }
+      },
+      "native_agents": [
+        "codex"
+      ]
     },
     "youtube-channel-coach": {
-      "scope": "common",
-      "version": "1.0.0",
+      "scope": "project",
+      "version": "2.0.0",
       "files": {
         "SKILL.md": "skills/youtube-channel-coach/current/SKILL.md"
       },
@@ -62,11 +68,14 @@
           "agents/openai.yaml": "skills/youtube-channel-coach/codex/agents/openai.yaml"
         },
         "claude": {}
-      }
+      },
+      "native_agents": [
+        "codex"
+      ]
     },
     "youtube-timestamp-hashtag": {
-      "scope": "common",
-      "version": "1.0.0",
+      "scope": "project",
+      "version": "2.0.0",
       "files": {
         "SKILL.md": "skills/youtube-timestamp-hashtag/current/SKILL.md"
       },
@@ -75,7 +84,10 @@
           "agents/openai.yaml": "skills/youtube-timestamp-hashtag/codex/agents/openai.yaml"
         },
         "claude": {}
-      }
+      },
+      "native_agents": [
+        "codex"
+      ]
     }
   }
 }

@@ -94,6 +94,6 @@ XML 두 전달 경로는 최신 `--editorial-state-json`을 필수로 받는다.
 
 같은 기능을 신설·개편할 때 연결한 Core의 공개 계약과 실제 공개 폴더를 먼저 확인한다. 상대 계층, 폴더명과 파일명, 대소문자, 진입 링크를 맞추고 소비자 전용 경로는 유지한다. 공개 진입에 영향이 있는 차이는 이곳에 명시한다.
 
-스킬은 Core의 `skills/INSTALLATION.json`, `SOURCES.json`, 각 스킬의 `WORKFLOW.md`, `current/`, `codex/`, `claude/`를 따른다. `source/`는 원본이 있을 때만 보존한다. 공급자는 `extension-creator`이며 설치기는 프로젝트 전용이다. 공개 CLI는 Core e0d0bfe에서 검증한 파일을 사용한다. 연결된 Core가 구형이면 같은 상위 폴더의 검증된 Maintainer 또는 명시한 Core 경로에서 해당 파일을 확인한다. 설치기 버전 변경 시 검증 후 어댑터의 SHA-256을 갱신한다.
+스킬은 Core의 `skills/INSTALLATION.json`, `SOURCES.json`, 각 스킬의 `WORKFLOW.md`, `current/`, `codex/`, `claude/`를 따른다. `source/`는 원본이 있을 때만 보존한다. 공급자는 `extension-creator`이며 설치기는 프로젝트 전용이다. 프로젝트에 연결된 Core의 공개 설치기를 사용한다. 설치기 변경 시 검증 후 어댑터의 SHA-256을 갱신한다.
 
-쇼츠는 총괄이 스크립트·HTML·참고 자료를 직접 사용하므로 프로젝트에 완전한 실행본을 유지한다. 변경 시 정본과 배포 버전을 먼저 갱신하고 목록상의 Codex 파일을 프로젝트 실행본과 맞춘 뒤 총괄 묶음의 해당 해시만 검토·갱신한다. `python -B -m unittest discover -s extension/tests -p "test_create_shorts*.py"`로 일치와 동작을 검사한다. 개인 설치에는 별도 승인된 경로와 계획을 사용한다.
+개인 폴더에 배포하지 않는다. Codex에서 쇼츠·신작 조사·채널 코치·게시 설명은 `.agents/skills`의 프로젝트 실행본과 제작 번들로 관리한다. 쇼츠는 스크립트·HTML·자료도 current와 일치해야 한다. 신작·채널·게시 설명은 프로젝트 전용 연동을 보존하고 변경 시 관련 패키지와 함께 검토한다. 신작 일정 대조에는 [프로젝트 대조 도구](skills/korean-game-research/current/scripts/compare.py)를 사용할 수 있다. 게임 순위는 [프로젝트 설치기](skills/install-extension-skills/current/SKILL.md)로 관리한다. 배포 변경 시 해당 버전을 올리고 `python -B -m unittest discover -s extension/tests -p "test_create_shorts*.py"`와 제작 번들 검사를 실행한다.

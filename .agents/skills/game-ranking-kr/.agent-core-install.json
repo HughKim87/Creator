@@ -1,0 +1,12 @@
+{
+  "agent": "codex",
+  "files": {
+    "SKILL.md": "48863e40427f2fdd7079ac5ef8774b2e4ca63b098c3a7d28a40c17c17133bc52",
+    "agents/openai.yaml": "efcf0adbcc1789d8b03c65e7771f0d72c59e0019b6db0c307fc7a6774632b814",
+    "scripts/rank.py": "7dd915e38e0d2aee55e6f426584feb1305b89c8da3ed3f581420fb6103865694"
+  },
+  "format_version": 1,
+  "name": "game-ranking-kr",
+  "provider": "extension-creator",
+  "version": "2.0.0"
+}
